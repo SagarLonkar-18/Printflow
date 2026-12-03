@@ -9,9 +9,18 @@ interface AuthPayload {
 	shopId: string | null;
 }
 
+const allowedOrigins = [
+	"https://printflow.cc",
+	"https://www.printflow.cc",
+	...(process.env.NODE_ENV !== "production" ? ["http://localhost:5173"] : []),
+];
+
 export function initSocket(httpServer: HttpServer) {
 	io = new Server(httpServer, {
-		cors: { origin: process.env.CLIENT_URL ?? "*" },
+		cors: {
+			origin: allowedOrigins,
+			credentials: true,
+		},
 	});
 
 	// Runs once, when a client first tries to connect - before "connection".
